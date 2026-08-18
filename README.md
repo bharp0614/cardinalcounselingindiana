@@ -1,0 +1,220 @@
+# Cardinal Counseling — static site
+
+The former WordPress/Elementor site, rebuilt as plain HTML, CSS, and a little JavaScript.
+No WordPress, no PHP, no database, no plugins, no monthly hosting bill.
+
+Hosting this on **Cloudflare Pages** is free.
+
+---
+
+## 1. Deploy to Cloudflare Pages (about 5 minutes)
+
+### Option A — drag and drop (no Git required)
+
+1. Log in to the Cloudflare dashboard.
+2. Go to **Workers & Pages → Create → Pages → Upload assets**.
+3. Give the project a name, then drag this entire folder onto the upload area.
+4. Click **Deploy**. You will get a live URL like `cardinal-counseling.pages.dev`.
+
+To publish a change later, repeat step 2–4 with the updated folder.
+
+### Option B — connect a Git repo (recommended long term)
+
+1. Push this folder to a GitHub or GitLab repository.
+2. In Cloudflare: **Workers & Pages → Create → Pages → Connect to Git**.
+3. Pick the repo. When it asks for build settings:
+   - **Framework preset:** None
+   - **Build command:** *(leave empty)*
+   - **Build output directory:** `/`
+4. Deploy. From then on, every push republishes the site automatically.
+
+### Point the real domain at it
+
+1. In your Pages project: **Custom domains → Set up a custom domain**.
+2. Enter the domain (e.g. `cardinalcounseling.com`).
+3. If the domain's DNS is already on Cloudflare, it configures itself.
+   If not, Cloudflare shows you the CNAME record to add at your current registrar.
+4. HTTPS is issued automatically. Nothing to buy or renew.
+
+> **Before you switch DNS over**, note down anything still living on the old
+> WordPress host — email accounts, form submissions, blog posts, uploaded media.
+> Once WordPress hosting lapses, that data is gone.
+
+---
+
+## 2. Replace before launch
+
+The original WordPress build used placeholder content. It is carried over here as-is
+so nothing was silently dropped, but the following must be corrected.
+
+**Contact details.** The original site had **5 different phone numbers, 7 different
+email addresses, and 6 different street addresses** scattered across pages — including
+a Google Map on the privacy policy page pointed at the **London Eye in London, UK**.
+Everything is now consolidated into one place:
+
+- Open `build.py`, edit the `SITE` dictionary at the top, run `python3 build.py`.
+- Or, if you would rather not touch Python: find and replace these strings across
+  the `.html` files.
+
+| What | Current placeholder |
+|---|---|
+| Phone (display) | `(317) 555-0142` |
+| Phone (link) | `+13175550142` |
+| Email | `hello@cardinalcounseling.com` |
+| Street | `123 Harmony Lane, Suite 200` |
+| City / State / ZIP | `Indianapolis`, `IN`, `46204` |
+| Domain (for SEO tags) | `https://www.cardinalcounseling.com` |
+| Office hours | `Monday - Friday, 9:00 AM - 6:00 PM...` |
+
+**Testimonials.** The three client quotes are placeholders from the original build.
+The FTC requires testimonials to reflect real experiences, and healthcare testimonials
+carry additional professional-ethics constraints around client confidentiality and
+consent. Replace with real, documented, consented quotes — or delete the sections.
+They live in the `TESTIMONIALS` list in `build.py`.
+
+**Team members.** The eight names (Jane, John, Emily, Michael, Sarah, David, Michelle,
+Laura) are placeholders with no photos, no last names, and no credentials. Real names,
+license types (LMHC, LCSW, LMFT, etc.), and headshots should replace them. See the
+`TEAM` list in `build.py`. Headshots go in `assets/img/` — the placeholder initial
+circles are in the `.person__ph` CSS rule.
+
+**Privacy policy.** `privacy-policy.html` is a general-purpose template with a visible
+notice saying so. A counseling practice handling protected health information needs a
+separate **HIPAA Notice of Privacy Practices**, and the policy should be reviewed by an
+attorney. Remove the yellow template notice once it has been.
+
+**Rates.** No dollar figures were in the original site, so none are stated here. The
+rates page currently says "contact us for current rates."
+
+**Blog.** Six placeholder article cards are marked "Coming soon." The original
+WordPress blog posts, if any exist, are still on the old host — export them before
+hosting lapses. See "Adding blog posts" below.
+
+---
+
+## 3. Make the contact form actually work
+
+Static sites cannot process forms by themselves. Pick one:
+
+**Easiest — a hosted form endpoint (free tiers, ~2 minutes)**
+
+[Web3Forms](https://web3forms.com), [Formspree](https://formspree.io), or
+[Basin](https://usebasin.com). Sign up, get an endpoint URL, then in `build.py` set:
+
+```python
+"form_action": "https://api.web3forms.com/submit",
+```
+
+and re-run `python3 build.py`. (Web3Forms also needs a hidden `access_key` input —
+their docs show the exact snippet.)
+
+**Self-hosted — Cloudflare Pages Functions**
+
+`functions/api/contact.js` is included and ready. It emails submissions via
+[Resend](https://resend.com) (free tier: 3,000 emails/month). Setup instructions are in
+the comments at the top of that file. Then set `"form_action": "/api/contact"` in
+`build.py` and rebuild.
+
+If you use a hosted endpoint instead, delete the `functions/` folder.
+
+> **Important:** whichever you choose, a plain web form is **not** a HIPAA-compliant
+> channel for protected health information. The form already warns visitors not to
+> include sensitive medical details. For anything clinical, use a HIPAA-compliant
+> intake or telehealth platform with a signed business associate agreement.
+
+The newsletter form on `blog.html` needs the same treatment — point it at Mailchimp,
+Buttondown, ConvertKit, or whatever list tool the practice uses.
+
+---
+
+## 4. Editing the site
+
+Two ways, pick one and stick with it:
+
+**Recommended — edit `build.py`, then run `python3 build.py`.**
+All content lives in that one file. The header, footer, and navigation are defined once
+and applied to every page, so a change to the phone number or a nav link updates all 13
+pages at once. Requires Python 3 (already on any Mac or Linux machine; free on Windows).
+
+**Alternative — edit the `.html` files directly.**
+Perfectly fine, and no tooling needed. But the header and footer are duplicated into
+every page, so a nav change means editing 13 files. If you go this route, **stop running
+`build.py`** — it overwrites the `.html` files.
+
+### Adding blog posts
+
+The blog page currently shows placeholder cards. When you have real posts, either:
+
+- Write each post as its own `.html` file (copy the structure of an existing page and
+  use the `.prose` CSS class for the body), and link the cards on `blog.html` to them; or
+- Move the blog to a hosted service (Ghost, Substack, Buttondown) and link out. This
+  keeps the marketing site static and free while giving the practice a real editor.
+
+### Colors and fonts
+
+Everything is defined at the top of `assets/css/style.css` in the `:root` block. Change
+a hex value there and it applies site-wide. Current palette:
+
+- `--primary` `#2E4A44` deep evergreen
+- `--accent` `#A8443E` muted cardinal red
+- `--sand` `#F3EFE8`, `--cream` `#FBF9F5` warm neutrals
+- Fonts: Lora (headings) + Poppins (body), loaded from Google Fonts
+
+---
+
+## 5. What is in this folder
+
+```
+index.html                 Home
+about.html                 About the practice + team
+services.html              Services overview
+individual-therapy.html    Individual therapy
+couples-counseling.html    Couples counseling
+family-therapy.html        Family therapy
+get-started.html           How it works, telehealth, first steps
+rates-insurance.html       Payment, insurance, sliding scale
+faq.html                   16 FAQs
+blog.html                  Blog index + newsletter signup
+contact.html               Contact form, details, map
+privacy-policy.html        Privacy policy (template)
+404.html                   Not-found page (Cloudflare serves this automatically)
+
+assets/css/style.css       All styling
+assets/js/main.js          Mobile menu + footer year (that's all the JS there is)
+assets/img/                7 images from the original site
+
+functions/api/contact.js   Optional contact-form handler (delete if unused)
+build.py                   Generates every .html file above
+_headers                   Security headers + asset caching (Cloudflare reads this)
+robots.txt, sitemap.xml    Search engine basics
+```
+
+## 6. What did not carry over from WordPress
+
+Removed because it required a server, or because it was broken:
+
+- **Elementor** and all its plugin overhead. Page layouts were rebuilt in plain CSS.
+- **Elementor form processing** and the submissions database — see section 3.
+- **The London Eye map** on the privacy policy page.
+- **"Learn More" buttons that linked nowhere** — they now link to real pages or were removed.
+- **Google Maps embed** on the contact page is now a plain iframe with no API key needed.
+
+Kept and improved:
+
+- All page copy, reorganized and lightly edited for consistency.
+- Accessible markup: skip link, keyboard-navigable menu, `aria-current` on the active
+  nav item, visible focus rings, alt text on every image, and text contrast that meets
+  WCAG AA.
+- FAQ sections use native `<details>` elements — they work with JavaScript disabled.
+- Structured data (`MedicalBusiness` and `FAQPage` schema) for search results.
+- A crisis-resources notice (988) in the footer and on the contact and get-started pages.
+
+## 7. Testing locally
+
+From this folder:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. You can also just double-click `index.html`.
