@@ -218,3 +218,48 @@ python3 -m http.server 8000
 ```
 
 Then open <http://localhost:8000>. You can also just double-click `index.html`.
+
+---
+
+## 8. Getting client approval without touching the live domain
+
+You do **not** need to redirect the domain to get the site reviewed.
+
+Every Cloudflare Pages project gets a permanent free URL like
+`cardinal-counseling.pages.dev`. Deploy there, send the client that link, and leave
+DNS exactly where it is. The current site stays up the whole time. When the client
+approves, you add the custom domain and cut over in about two minutes.
+
+**While the site is under review**, open `_headers` and uncomment the two
+`X-Robots-Tag: noindex, nofollow` lines near the top, then redeploy. That keeps the
+preview out of Google so it never competes with the live site in search results.
+**Comment them back out before launch** or the real site will stay invisible to search.
+
+### If you need to drop WordPress hosting before the client signs off
+
+Point the domain at Cloudflare Pages now, and gate the site so only the client sees it:
+
+1. Add the custom domain in your Pages project (**Custom domains → Set up a domain**).
+2. Go to **Zero Trust → Access → Applications → Add an application → Self-hosted**.
+3. Set the domain to your site, and add a policy allowing only the client's email
+   address (Action: Allow, Include: Emails → their address).
+
+Visitors get a one-time email code to enter. Free for up to 50 users. Delete the Access
+application when you go live.
+
+### Two things to check before you cancel WordPress hosting
+
+- **Email.** If the practice's email runs through the same host (very common with cPanel
+  hosting), cancelling kills their inbox. Check the domain's **MX records** first. If they
+  point at the WordPress host, move email to Google Workspace or Microsoft 365 *before*
+  you cancel, not after.
+- **Anything you cannot re-create.** Blog posts, form submissions, uploaded media,
+  customer records. Export it all while the host is still running. Once the account
+  closes, it is gone.
+
+### A redirect is possible, but usually the wrong tool
+
+If you specifically want the domain to bounce to the preview, Cloudflare **Redirect
+Rules** (Rules → Redirect Rules) will do it. But visitors would see `pages.dev` in the
+address bar, and search engines would start treating the domain as moved. For a review
+period, the `.pages.dev` link or Cloudflare Access is cleaner.

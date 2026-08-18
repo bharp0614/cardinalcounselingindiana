@@ -1254,8 +1254,12 @@ def build_extras(pages):
     with open(os.path.join(HERE, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE['domain']}/sitemap.xml\n")
 
-    with open(os.path.join(HERE, "_headers"), "w") as f:
-        f.write("""/*
+    # _headers is hand-maintained (it carries the review-mode noindex toggle).
+    # Only write it if it does not already exist, so rebuilds never clobber it.
+    hp = os.path.join(HERE, "_headers")
+    if not os.path.exists(hp):
+        with open(hp, "w") as f:
+            f.write("""/*
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

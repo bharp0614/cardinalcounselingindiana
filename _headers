@@ -4,5 +4,14 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: geolocation=(), microphone=(), camera=()
 
+# ---------------------------------------------------------------------------
+# REVIEW MODE — keep the site out of Google while the client is reviewing it.
+# Uncomment the two lines below, redeploy, and search engines will ignore the
+# site. REMEMBER TO COMMENT THEM BACK OUT before you go live, or the site will
+# never appear in search results.
+# ---------------------------------------------------------------------------
+# /*
+#   X-Robots-Tag: noindex, nofollow
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
