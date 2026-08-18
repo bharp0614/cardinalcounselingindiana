@@ -15,18 +15,60 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # ===========================================================================
 SITE = {
     "name":       "Cardinal Counseling",
+    "gbp_name":   "Cardinal Counseling Indiana",
+    "legal_name": "Cardinal Counseling Services LLC",
     "tagline":    "Counseling Services in Indiana",
-    "domain":     "https://www.cardinalcounseling.com",   # TODO: real domain
-    "phone":      "(317) 555-0142",                        # TODO: real phone
-    "phone_href": "+13175550142",                          # TODO: real phone
-    "email":      "hello@cardinalcounseling.com",          # TODO: real email
-    "street":     "123 Harmony Lane, Suite 200",           # TODO: real address
+    "domain":     "https://cardinalcounselingindiana.com",
+    "phone":      "(317) 961-2738",   # website. GBP lists (317) 759-0648 - RECONCILE, see README
+    "phone_gbp":  "(317) 759-0648",
+    "phone_href": "+13179612738",
+    "email":      "lilian@cardinalcounselingindiana.com",
+    "street":     "5747 N Post Rd",
     "city":       "Indianapolis",
     "state":      "IN",
-    "zip":        "46204",
-    "hours":      "Monday - Friday, 9:00 AM - 6:00 PM (evening appointments Thursdays)",
+    "zip":        "46216",   # Google Maps says 46216. The old site's link text said 46204 - see README.
+    "hours":      "Monday - Friday, 9:00 AM - 5:00 PM",   # TODO: confirm exact daily hours
     "form_action": "",   # TODO: paste your form endpoint (see README). Empty = mailto fallback.
+
+    # Real destinations pulled from the live-site crawl
+    "booking_url": "https://care.headway.co/providers/lilian-smith?utm_source=pem&utm_medium=direct_link&utm_campaign=55602",
+    "portal_url":  "https://login.headway.co/",
+    "psych_today": "https://www.psychologytoday.com/us/therapists/cardinal-counseling-services-llc-indianapolis-in/963674",
+    "maps_url":    "https://maps.app.goo.gl/xe44i9pnmFWoCDc67",
 }
+
+SOCIALS = [
+    ("Instagram", "https://www.instagram.com/card_counseling/"),
+    ("Pinterest", "https://www.pinterest.com/Cardinal_Counseling/"),
+    ("LinkedIn",  "https://www.linkedin.com/in/liliansmith-cardinalcounselingllc"),
+    ("YouTube",   "https://www.youtube.com/@LilianSmith-CardinalCounseling"),
+]
+
+# Solo practice. Everything below is verified from the Google Business Profile.
+CLINICIAN = {
+    "name":        "Lilian Smith, LCSW",
+    "role":        "Licensed Clinical Social Worker  |  Founder",
+    "experience":  "28+ years",
+    "bio": [
+        "Cardinal Counseling is led by Lilian Smith, a Licensed Clinical Social Worker with more "
+        "than 28 years of experience supporting teens, adults, and seniors across Indiana.",
+        "Her practice is virtual by design, which means care that fits around work, school, "
+        "caregiving, and the drive time that keeps so many people from starting therapy at all. "
+        "Sessions are private, secure, and scheduled at times that actually work for your life.",
+        "Lilian specializes in anxiety, depression, grief, and trauma, and offers faith-based "
+        "counseling for clients who want their beliefs to be part of the work. For those who "
+        "do not, that is equally welcome.",
+    ],
+}
+
+# Old WordPress URLs -> new pages. Used to generate _redirects so inbound links
+# (Psychology Today, Google Business Profile, directories) keep working.
+LEGACY_URLS = [
+    ("/services/",       "/services.html"),
+    ("/contact/",        "/contact.html"),
+    ("/insurance-fees/", "/rates-insurance.html"),
+]
+
 SITE["address_full"] = f'{SITE["street"]}, {SITE["city"]}, {SITE["state"]} {SITE["zip"]}'
 SITE["maps_query"]   = SITE["address_full"].replace(" ", "+").replace(",", "%2C")
 
@@ -101,19 +143,23 @@ def header(current):
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu"><span></span></button>
     <nav class="nav" id="primary-nav" aria-label="Primary">
       <ul class="nav__list">{items}</ul>
-      <a class="btn btn--primary" href="contact.html">Book a Consultation</a>
+      <a class="nav__portal" href="{SITE['portal_url']}" target="_blank" rel="noopener">Client Portal</a>
+      <a class="btn btn--primary" href="#BOOK#">Book a Consultation</a>
     </nav>
   </div>
 </header>"""
 
 def footer():
     svc = "".join(f'<li><a href="{h}">{esc(l)}</a></li>' for h, l in SERVICE_PAGES)
+    social_links = "".join(
+        f'<li><a href="{url}" target="_blank" rel="noopener">{esc(label)}</a></li>'
+        for label, url in SOCIALS)
     return f"""<footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
         <span class="brand__name">{esc(SITE['name'])}</span>
-        <p>Compassionate, trauma-informed counseling for individuals, couples, and families across Indiana &mdash; in person and online.</p>
+        <p>Virtual, trauma-informed therapy for teens, adults, and seniors across Indiana. Led by Lilian Smith, LCSW.</p>
         <div class="crisis">
           <strong>In crisis right now?</strong>
           Call or text <a href="tel:988">988</a> for the Suicide &amp; Crisis Lifeline, or call 911.
@@ -139,8 +185,12 @@ def footer():
         <ul>
           <li><a href="tel:{SITE['phone_href']}">{esc(SITE['phone'])}</a></li>
           <li><a href="mailto:{SITE['email']}">{esc(SITE['email'])}</a></li>
-          <li>{esc(SITE['street'])}<br>{esc(SITE['city'])}, {SITE['state']} {SITE['zip']}</li>
+          <li><a href="{SITE['maps_url']}" target="_blank" rel="noopener">{esc(SITE['street'])}<br>{esc(SITE['city'])}, {SITE['state']} {SITE['zip']}</a></li>
           <li>{esc(SITE['hours'])}</li>
+        </ul>
+        <h4 style="margin-top:1.8em">Follow</h4>
+        <ul class="footer-social">{social_links}
+          <li><a href="{SITE['psych_today']}" target="_blank" rel="noopener">Psychology Today</a></li>
         </ul>
       </div>
     </div>
@@ -187,6 +237,8 @@ def page(slug, title, description, body, jsonld=""):
 </body>
 </html>
 """
+    doc = doc.replace('href="#BOOK#"',
+                      f'href="{SITE["booking_url"]}" target="_blank" rel="noopener"')
     with open(os.path.join(HERE, slug), "w", encoding="utf-8") as f:
         f.write(doc)
     return slug
@@ -257,7 +309,7 @@ def quotes(items):
         out.append(f'<div class="quote"><p>{esc(text)}</p><cite>{esc(who)}</cite></div>')
     return f'<div class="grid grid--{min(len(items),3)}">{"".join(out)}</div>'
 
-def cta(h2, para, primary=("contact.html", "Schedule an Appointment"), secondary=None):
+def cta(h2, para, primary=("#BOOK#", "Schedule an Appointment"), secondary=None):
     sec = f'<a class="btn btn--ghost" href="{secondary[0]}">{esc(secondary[1])}</a>' if secondary else ""
     return f"""<section class="cta">
   <div class="wrap">
@@ -282,16 +334,10 @@ def head_block(eyebrow, h2, para="", center=True):
 #  SHARED CONTENT
 # ===========================================================================
 
-# NOTE: Testimonials below came from the original site build and are placeholders.
-# Replace with real, consented client quotes before launch (see README).
-TESTIMONIALS = [
-    ("I felt so understood and supported during my sessions. My therapist created a safe space for me to "
-     "express my feelings without any judgment. It truly made a difference in my life.", "Jessica T."),
-    ("I felt truly heard during my sessions. The support helped me navigate my challenges with compassion "
-     "and guidance. I am grateful for the progress I have made.", "Marcus R."),
-    ("Our family finally learned how to talk to each other again. The sessions gave us language for things "
-     "we had never been able to say out loud.", "The A. Family"),
-]
+# No testimonials appear anywhere on this site. The practice currently has zero
+# published reviews, so any quote here would be fabricated. If real, consented client
+# feedback is collected later, add it — until then the trust_block() below carries the
+# credibility using verifiable facts instead.
 
 SERVICE_CARDS = [
     {"icon": "heart", "title": "Individual Therapy",
@@ -330,33 +376,50 @@ WHY_US = [
     {"icon": "heart", "title": "Faith-aware, never forced",
      "body": "Faith can be part of your counseling if you want it to be. If not, that is welcome here too. You set "
              "the terms."},
-    {"icon": "video", "title": "In person or online",
-     "body": "Meet us at the office in Indianapolis or from your own living room. Secure telehealth is available to "
-             "clients anywhere in Indiana."},
+    {"icon": "video", "title": "Virtual across Indiana",
+     "body": "Every session happens securely by video, so care reaches you whether you are in Indianapolis, a small "
+             "town, or somewhere without a therapist for fifty miles."},
 ]
 
-TEAM = [
-    ("Jane", "Trauma-Informed Therapist",   "Jane helps clients find hope and healing through a trauma-informed lens, with more than a decade of clinical experience."),
-    ("John", "Strengths-Based Counselor",   "John's strengths-based approach empowers individuals and families to recognize what they already do well, and build from there."),
-    ("Emily", "Grief Specialist",           "Emily specializes in grief counseling, offering a steady, supportive space for clients navigating loss."),
-    ("Michael", "Medication Management",    "Michael provides medication management and works alongside our therapists to support whole-person mental wellness."),
-    ("Sarah", "Couples Therapist",          "With a focus on relationship dynamics, Sarah offers practical guidance for couples working to reconnect."),
-    ("David", "Family Therapist",           "David helps families build stronger connections through clear communication strategies and structured sessions."),
-    ("Michelle", "Personal Growth Counselor","Michelle guides clients through personal development, resilience-building, and life transitions."),
-    ("Laura", "Intake &amp; Urgent Support","Laura is often the first person you speak with, offering timely support to those who need to be seen quickly."),
-]
+def clinician_block():
+    """Solo-practice bio block. Replaces the multi-person team grid."""
+    bio = "".join(f"<p>{esc(x)}</p>" for x in CLINICIAN["bio"])
+    return f'''<div class="split">
+  <div class="split__media">
+    <img src="assets/img/session-support.webp" alt="A counseling session in progress"
+         loading="lazy" width="1024" height="683">
+    <!-- TODO: swap in a real headshot of Lilian Smith -->
+  </div>
+  <div class="split__body">
+    <p class="eyebrow">Meet Your Therapist</p>
+    <h2>{esc(CLINICIAN["name"])}</h2>
+    <p class="person__role">{esc(CLINICIAN["role"])}</p>
+    {bio}
+    <div class="btn-row">
+      <a class="btn btn--primary" href="#BOOK#">Book a Session</a>
+      <a class="btn btn--outline" href="{SITE["psych_today"]}" target="_blank" rel="noopener">Psychology Today Profile</a>
+    </div>
+  </div>
+</div>'''
 
-def team_grid():
-    out = []
-    for name, role, bio in TEAM:
-        initial = name[0]
-        out.append(f'''<div class="person">
-  <div class="person__ph" aria-hidden="true">{initial}</div>
-  <h3>{esc(name)}</h3>
-  <p class="person__role">{role}</p>
-  <p>{esc(bio)}</p>
-</div>''')
-    return f'<div class="grid grid--4">{"".join(out)}</div>'
+
+def trust_block():
+    """Honest credibility markers. Used where invented testimonials used to sit."""
+    return cards([
+        {"icon": "shield", "title": "28+ Years of Experience",
+         "body": "Lilian Smith is a Licensed Clinical Social Worker who has spent nearly three "
+                 "decades helping people through anxiety, grief, trauma, and depression."},
+        {"icon": "video", "title": "Fully Virtual, Statewide",
+         "body": "Sessions happen securely by video from anywhere in Indiana. No commute, no "
+                 "waiting room, no rearranging your whole day around one appointment."},
+        {"icon": "users", "title": "Teens, Adults, and Seniors",
+         "body": "Care is adapted to where you are in life, whether that is a teenager under "
+                 "pressure, an adult in transition, or a senior facing loss and change."},
+        {"icon": "card", "title": "Insurance Through Headway",
+         "body": "Scheduling and billing run through Headway, which verifies your benefits up "
+                 "front so you know your cost before the first session."},
+    ], 4, hover=False)
+
 
 GENERAL_FAQ = [
     ("How do I schedule an appointment?",
@@ -400,19 +463,20 @@ GENERAL_FAQ = [
 def build_home():
     body = hero(
         "Your Path to Healing",
-        "Finding peace and support through compassionate care",
-        "At Cardinal Counseling, we believe everyone deserves a safe space to heal. Our team provides personalized "
-        "support tailored to your journey, whether you are navigating grief, anxiety, or a season of change.",
+        "Virtual therapy across Indiana, from wherever you are",
+        "Cardinal Counseling offers secure online therapy for teens, adults, and seniors anywhere in Indiana. "
+        "Led by Lilian Smith, LCSW, with more than 28 years of experience helping people through anxiety, "
+        "depression, grief, and trauma.",
         "session-individual.webp",
         "A client in conversation with a counselor during a therapy session",
-        '<a class="btn btn--primary" href="contact.html">Schedule Now</a>'
+        '<a class="btn btn--primary" href="#BOOK#">Schedule Now</a>'
         '<a class="btn btn--ghost" href="services.html">Explore Services</a>',
     )
 
     body += section(
         head_block("Specialized Counseling", "Support built around your life, not a template",
-                   "We specialize in guiding individuals, couples, and families through grief, trauma, and difficult "
-                   "transitions. Our goal is a space where you can speak freely and find hope, whatever you are carrying.")
+                   "Care for anxiety, depression, grief, and trauma, with faith-based counseling available for "
+                   "clients who want it. Every session is virtual, private, and scheduled around your life.")
         + cards(SERVICE_CARDS, 3)
     )
 
@@ -433,8 +497,8 @@ def build_home():
     body += section(head_block("Our Approach", "What you can expect from us") + cards(WHY_US, 4, hover=False))
 
     body += section(
-        head_block("Client Voices", "What our clients say about their experience")
-        + quotes(TESTIMONIALS), mod="cream"
+        head_block("Why Cardinal", "What you can count on")
+        + trust_block(), mod="cream"
     )
 
     body += cta("Take the first step toward healing",
@@ -460,18 +524,21 @@ def build_home():
     )
 
     ld = ('{"@context":"https://schema.org","@type":"MedicalBusiness","name":"' + SITE["name"] + '",'
-          '"description":"Trauma-informed counseling for individuals, couples, and families in Indiana.",'
+          '"description":"Virtual trauma-informed therapy for teens, adults, and seniors across Indiana, led by Lilian Smith, LCSW.",'
           '"url":"' + SITE["domain"] + '","telephone":"' + SITE["phone"] + '",'
           '"email":"' + SITE["email"] + '","priceRange":"$$",'
           '"address":{"@type":"PostalAddress","streetAddress":"' + SITE["street"] + '",'
           '"addressLocality":"' + SITE["city"] + '","addressRegion":"' + SITE["state"] + '",'
           '"postalCode":"' + SITE["zip"] + '","addressCountry":"US"},'
           '"areaServed":{"@type":"State","name":"Indiana"},'
-          '"medicalSpecialty":"Psychiatric"}')
+          '"medicalSpecialty":"Psychiatric",'
+          '"founder":{"@type":"Person","name":"Lilian Smith","honorificSuffix":"LCSW"},'
+          '"availableService":{"@type":"Service","serviceType":"Telehealth counseling"},'
+          '"sameAs":[' + ','.join('"'+u+'"' for _, u in SOCIALS) + ']}')
 
-    return page("index.html", "Counseling Services in Indiana",
-                "Cardinal Counseling offers trauma-informed, strengths-based therapy for individuals, couples, and "
-                "families across Indiana. In-person in Indianapolis and online statewide.", body, ld)
+    return page("index.html", "Virtual Therapy Across Indiana",
+                "Online therapy for teens, adults, and seniors anywhere in Indiana. Anxiety, depression, grief, "
+                "trauma, and faith-based counseling with Lilian Smith, LCSW. 28+ years of experience.", body, ld)
 
 
 def build_about():
@@ -491,10 +558,7 @@ def build_about():
     body += section(head_block("Why Choose Us", "What makes our approach different") + cards(WHY_US, 4, hover=False), mod="sand")
 
     body += section(
-        head_block("Our Team", "Meet our caring professionals",
-                   "Our counselors bring a range of specialties and a shared commitment to meeting you with respect "
-                   "and without judgment.")
-        + team_grid()
+        clinician_block()
     )
 
     body += section(
@@ -509,7 +573,7 @@ def build_about():
         mod="cream"
     )
 
-    body += section(head_block("Client Voices", "What our clients say") + quotes(TESTIMONIALS[:2]))
+    body += section(head_block("Why Cardinal", "What you can count on") + trust_block())
 
     body += cta("Ready to talk to someone?",
                 "Reaching out is often the hardest part. We will make the rest as straightforward as we can.")
@@ -624,11 +688,9 @@ def build_individual():
          "body": "Space to examine the stories you tell about yourself and decide which ones are actually true."},
     ], 3), mod="sand")
 
-    body += section(head_block("Our Team", "Meet our therapists",
-                               "Our clinicians are here to provide compassionate mental health support shaped around "
-                               "your needs.") + team_grid())
+    body += section(clinician_block())
 
-    body += section(head_block("Client Voices", "Voices from our community") + quotes(TESTIMONIALS), mod="cream")
+    body += section(head_block("Why Cardinal", "What you can count on") + trust_block(), mod="cream")
 
     body += section(head_block("Questions", "Frequently asked questions",
                                "Your questions matter to us. Here are the ones we hear most often.")
@@ -670,7 +732,7 @@ def build_couples():
                 "Counseling that helps couples communicate honestly, rebuild trust, and move through change side by "
                 "side rather than against each other.",
                 "connection.webp", "Two people sitting together in conversation",
-                '<a class="btn btn--primary" href="contact.html">Schedule Now</a>'
+                '<a class="btn btn--primary" href="#BOOK#">Schedule Now</a>'
                 '<a class="btn btn--ghost" href="faq.html">Common Questions</a>')
 
     body += section(
@@ -702,8 +764,8 @@ def build_couples():
                  "behind."},
     ], 3), mod="sand")
 
-    body += section(head_block("Feel Supported Here", "What our clients say about their journey")
-                    + quotes(TESTIMONIALS[:2]), mod="cream")
+    body += section(head_block("Why Cardinal", "What you can count on")
+                    + trust_block(), mod="cream")
 
     body += section(head_block("Common Questions", "Understanding couples counseling") + faq_block(faqs))
 
@@ -771,10 +833,10 @@ def build_family():
          "body": "Sessions are shaped around your family's needs in a trauma-informed, faith-aware space."},
     ], 3), mod="sand")
 
-    body += section(head_block("Our Team", "Meet our compassionate team") + team_grid())
+    body += section(clinician_block())
 
-    body += section(head_block("Client Experiences", "Hear from families we have worked with")
-                    + quotes(TESTIMONIALS), mod="cream")
+    body += section(head_block("Why Cardinal", "What you can count on")
+                    + trust_block(), mod="cream")
 
     body += section(head_block("Common Questions", "Answers about family therapy") + faq_block(faqs))
 
@@ -857,6 +919,9 @@ def build_rates():
         ("What payment methods do you accept?",
          "We accept major credit and debit cards, HSA and FSA cards, and payment through your insurance provider "
          "where applicable. We will go over your options when you schedule."),
+        ("Which insurance plans do you accept?",
+         "Cardinal Counseling is in network with Aetna, Anthem, Cigna, and Optum. Private pay is also available. "
+         "Benefits are verified through Headway before your first session."),
         ("How do I check my insurance coverage?",
          "Call the member services number on the back of your insurance card and ask about your outpatient mental "
          "health benefits, including your copay, deductible, and whether you need a referral. We are glad to help "
@@ -877,8 +942,8 @@ def build_rates():
          "body": "Pay directly by credit card, debit card, HSA, or FSA. Private pay keeps your care entirely between "
                  "you and your clinician, with no diagnosis reported to an insurer."},
         {"icon": "shield", "title": "Insurance",
-         "body": "We accept a range of insurance plans. Coverage varies by plan, so confirm your mental health "
-                 "benefits with your provider and we will help with the paperwork."},
+         "body": "We are in network with Aetna, Anthem, Cigna, and Optum. Benefits are verified through Headway "
+                 "before your first session, so you know your cost up front."},
         {"icon": "heart", "title": "Sliding Scale",
          "body": "A limited number of reduced-fee appointments are available for clients experiencing financial "
                  "hardship. Ask us about current availability."},
@@ -912,9 +977,9 @@ def build_rates():
                 "Whether you are facing grief, anxiety, or simply need someone to talk to, we are here. Take a moment "
                 "for yourself today.")
 
-    return page("rates-insurance.html", "Rates &amp; Insurance",
-                "Session rates, accepted insurance, sliding scale availability, and payment options at Cardinal "
-                "Counseling in Indiana.", body, faq_jsonld(faqs))
+    return page("rates-insurance.html", "Insurance &amp; Fees",
+                "Cardinal Counseling accepts Aetna, Anthem, Cigna, and Optum, plus private pay. Benefits verified "
+                "through Headway before your first session.", body, faq_jsonld(faqs))
 
 
 def build_faq():
@@ -1250,6 +1315,15 @@ def build_extras(pages):
     with open(os.path.join(HERE, "sitemap.xml"), "w") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n'
                 f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+
+    with open(os.path.join(HERE, "_redirects"), "w") as f:
+        f.write("# Old WordPress URLs -> new pages (301). Keeps inbound links working.\n")
+        for old_u, new_u in LEGACY_URLS:
+            f.write(f"{old_u:<22} {new_u:<26} 301\n")
+        f.write("\n# Extension-less URLs, so /about works as well as /about.html\n")
+        for pg in pages:
+            if pg in ("index.html", "404.html"): continue
+            f.write(f"/{pg[:-5]:<21} /{pg:<25} 301\n")
 
     with open(os.path.join(HERE, "robots.txt"), "w") as f:
         f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE['domain']}/sitemap.xml\n")

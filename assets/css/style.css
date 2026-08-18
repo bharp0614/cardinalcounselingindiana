@@ -44,6 +44,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 img { max-width: 100%; height: auto; display: block; }
+/* Long unbroken strings (email addresses, URLs) must not force horizontal scroll */
+body, p, li, td, h1, h2, h3, h4, h5, .info-list a, .prose a { overflow-wrap: break-word; }
+.info-list a, .prose a, .site-footer a { word-break: break-word; }
 a { color: var(--primary); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--accent); }
 h1,h2,h3,h4,h5 { font-family: var(--font-display); color: var(--ink); font-weight: 600; line-height: 1.2; margin: 0 0 .5em; letter-spacing: -.01em; text-wrap: balance; }
@@ -325,3 +328,15 @@ a.card:hover, .card--hover:hover { transform: translateY(-3px); box-shadow: var(
   * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .btn:hover, a.card:hover, .card--hover:hover { transform: none; }
 }
+
+/* Client Portal link in the header */
+.nav__portal {
+  font-size: .93rem; font-weight: 500; color: var(--primary);
+  text-decoration: none; padding: 9px 13px; border-radius: var(--radius);
+  border: 1px solid var(--line); white-space: nowrap;
+}
+.nav__portal:hover { background: var(--primary-soft); border-color: var(--primary-soft); }
+@media (max-width: 1040px) { .nav__portal { margin-top: 16px; text-align: center; } }
+
+/* Footer social list */
+.footer-social li { margin-bottom: .5em; }

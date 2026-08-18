@@ -1,0 +1,17 @@
+# Old WordPress URLs -> new pages (301). Keeps inbound links working.
+/services/             /services.html             301
+/contact/              /contact.html              301
+/insurance-fees/       /rates-insurance.html      301
+
+# Extension-less URLs, so /about works as well as /about.html
+/about                 /about.html                301
+/services              /services.html             301
+/individual-therapy    /individual-therapy.html   301
+/couples-counseling    /couples-counseling.html   301
+/family-therapy        /family-therapy.html       301
+/get-started           /get-started.html          301
+/rates-insurance       /rates-insurance.html      301
+/faq                   /faq.html                  301
+/blog                  /blog.html                 301
+/contact               /contact.html              301
+/privacy-policy        /privacy-policy.html       301

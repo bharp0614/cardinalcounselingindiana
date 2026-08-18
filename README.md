@@ -42,55 +42,64 @@ To publish a change later, repeat step 2–4 with the updated folder.
 
 ---
 
-## 2. Replace before launch
+## 2. What is verified, and what still needs you
 
-The original WordPress build used placeholder content. It is carried over here as-is
-so nothing was silently dropped, but the following must be corrected.
+Real data was pulled from the live-site crawl, the Google Business Profile, and Google
+search results, and is now baked in. Edit the `SITE` dict at the top of `build.py` and
+re-run `python3 build.py` to change any of it.
 
-**Contact details.** The original site had **5 different phone numbers, 7 different
-email addresses, and 6 different street addresses** scattered across pages — including
-a Google Map on the privacy policy page pointed at the **London Eye in London, UK**.
-Everything is now consolidated into one place:
+**Verified and in place**
 
-- Open `build.py`, edit the `SITE` dictionary at the top, run `python3 build.py`.
-- Or, if you would rather not touch Python: find and replace these strings across
-  the `.html` files.
+| Field | Value | Source |
+|---|---|---|
+| Domain | cardinalcounselingindiana.com | site crawl |
+| Clinician | Lilian Smith, LCSW — 28+ years | Google Business Profile |
+| Email | lilian@cardinalcounselingindiana.com | Google search result |
+| Address | 5747 N Post Rd, Indianapolis, IN 46216 | Google Business Profile |
+| Booking | Headway (care.headway.co/providers/lilian-smith) | site crawl |
+| Insurance | Aetna, Anthem, Cigna, Optum + private pay | Google search result |
+| Socials | Instagram, Pinterest, LinkedIn, YouTube | GBP + crawl |
+| Psychology Today | profile #963674 | site crawl |
 
-| What | Current placeholder |
-|---|---|
-| Phone (display) | `(317) 555-0142` |
-| Phone (link) | `+13175550142` |
-| Email | `hello@cardinalcounseling.com` |
-| Street | `123 Harmony Lane, Suite 200` |
-| City / State / ZIP | `Indianapolis`, `IN`, `46204` |
-| Domain (for SEO tags) | `https://www.cardinalcounseling.com` |
-| Office hours | `Monday - Friday, 9:00 AM - 6:00 PM...` |
+**Two phone numbers are in circulation — pick one**
 
-**Testimonials.** The three client quotes are placeholders from the original build.
-The FTC requires testimonials to reflect real experiences, and healthcare testimonials
-carry additional professional-ethics constraints around client confidentiality and
-consent. Replace with real, documented, consented quotes — or delete the sections.
-They live in the `TESTIMONIALS` list in `build.py`.
+- Website contact page: **(317) 961-2738**  ← currently used on the site
+- Google Business Profile: **(317) 759-0648**
 
-**Team members.** The eight names (Jane, John, Emily, Michael, Sarah, David, Michelle,
-Laura) are placeholders with no photos, no last names, and no credentials. Real names,
-license types (LMHC, LCSW, LMFT, etc.), and headshots should replace them. See the
-`TEAM` list in `build.py`. Headshots go in `assets/img/` — the placeholder initial
-circles are in the `.person__ph` CSS rule.
+Inconsistent name/address/phone across listings hurts local search ranking, and more
+practically, one of these may ring somewhere nobody is answering. Confirm which is
+correct, then make the site, the Google Business Profile, Psychology Today, and any
+directory listings all match.
 
-**Privacy policy.** `privacy-policy.html` is a general-purpose template with a visible
-notice saying so. A counseling practice handling protected health information needs a
-separate **HIPAA Notice of Privacy Practices**, and the policy should be reviewed by an
-attorney. Remove the yellow template notice once it has been.
+**A wrong ZIP is published in at least one place.** The old site's own map link read
+`Indianapolis, 46204` while Google resolves the address to **46216**. The build uses
+46216. Worth correcting anywhere 46204 still appears.
 
-**Rates.** No dollar figures were in the original site, so none are stated here. The
-rates page currently says "contact us for current rates."
+**Still needed from you**
 
-**Blog.** Six placeholder article cards are marked "Coming soon." The original
-WordPress blog posts, if any exist, are still on the old host — export them before
-hosting lapses. See "Adding blog posts" below.
+- **Office hours.** The build says Mon–Fri 9:00 AM – 5:00 PM. Google shows only
+  "Closes 5 PM" — confirm the real daily hours.
+- **A headshot of Lilian.** The About and service pages currently use a stock photo
+  where her portrait should go. Drop a real one into `assets/img/` and update the
+  `clinician_block()` function.
+- **Session rates.** No dollar figures were published anywhere, so the site says
+  "contact us for current rates."
+- **Does she still offer couples and family therapy?** The Elementor build had pages
+  for both, but the Google Business Profile describes only individual virtual therapy
+  for teens, adults, and seniors. If she has dropped them, delete
+  `couples-counseling.html` and `family-therapy.html` and remove them from
+  `SERVICE_PAGES` in `build.py`.
 
----
+**No testimonials appear on this site, deliberately.** The practice has zero published
+reviews, so any client quote would be invented. The original Elementor build contained
+three fabricated ones; they have been removed. In their place is a `trust_block()` built
+from verifiable facts — 28 years of experience, LCSW licensure, statewide telehealth,
+insurance through Headway. If real consented client feedback is collected later, it can
+be added then.
+
+**The privacy policy is still a template** with a visible notice saying so. A practice
+handling protected health information needs a separate HIPAA Notice of Privacy Practices
+and an attorney review. Remove the notice once that is done.
 
 ## 3. Make the contact form actually work
 
@@ -189,7 +198,34 @@ _headers                   Security headers + asset caching (Cloudflare reads th
 robots.txt, sitemap.xml    Search engine basics
 ```
 
-## 6. What did not carry over from WordPress
+## 6. SEO continuity
+
+The old site had four pages. `_redirects` maps each old URL to its new home with a 301,
+so inbound links from Psychology Today, the Google Business Profile, and any directory
+listing keep working:
+
+```
+/services/        -> /services.html
+/contact/         -> /insurance-fees/ ... (see _redirects for the full map)
+```
+
+Extension-less URLs also redirect, so `/about` works as well as `/about.html`.
+
+Once the site is live, verify the domain in **Google Search Console** and submit
+`sitemap.xml`. Google was already prompting about this domain, which means it is
+indexed and the crawler will notice the change.
+
+A Screaming Frog audit of the old site flagged issues this rebuild fixes:
+missing meta descriptions on all four pages, missing `<h1>` on two, a non-sequential
+`<h1>`, missing `X-Frame-Options` / `X-Content-Type-Options` / `Referrer-Policy` headers,
+and `target="_blank"` links without `rel="noopener"`.
+
+Two real bugs from the old site are also fixed: the **Pinterest icon linked to Instagram**
+(the actual Pinterest account is `pinterest.com/Cardinal_Counseling`), and the **Client
+Portal link contained an expiring session token** — it now points at the clean Headway
+login URL.
+
+## 7. What did not carry over from WordPress
 
 Removed because it required a server, or because it was broken:
 
@@ -209,7 +245,7 @@ Kept and improved:
 - Structured data (`MedicalBusiness` and `FAQPage` schema) for search results.
 - A crisis-resources notice (988) in the footer and on the contact and get-started pages.
 
-## 7. Testing locally
+## 8. Testing locally
 
 From this folder:
 
@@ -221,7 +257,7 @@ Then open <http://localhost:8000>. You can also just double-click `index.html`.
 
 ---
 
-## 8. Getting client approval without touching the live domain
+## 9. Getting client approval without touching the live domain
 
 You do **not** need to redirect the domain to get the site reviewed.
 
