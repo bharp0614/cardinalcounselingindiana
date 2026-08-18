@@ -44,97 +44,84 @@ To publish a change later, repeat step 2–4 with the updated folder.
 
 ## 2. What is verified, and what still needs you
 
-Real data was pulled from the live-site crawl, the Google Business Profile, and Google
-search results, and is now baked in. Edit the `SITE` dict at the top of `build.py` and
-re-run `python3 build.py` to change any of it.
+Real data was pulled from the live-site crawl, the Google Business Profile, and search
+results, and is baked in. Edit the `SITE` dict at the top of `build.py` and re-run
+`python3 build.py` to change any of it.
 
-**Verified and in place**
+| Field | Value |
+|---|---|
+| Domain | cardinalcounselingindiana.com |
+| Clinician | Lilian Smith, MSW, LCSW — 28+ years |
+| Phone | (317) 961-2738 |
+| Email | lilian@cardinalcounselingindiana.com |
+| Address | 5747 N Post Rd, Indianapolis, IN 46216 |
+| Booking | Headway (all CTAs route here) |
+| Insurance | Aetna, Anthem BCBS, Cigna, Optum/UHC, Humana MA, Quest, Ascension, Carelon, select Medicaid |
+| Socials | Instagram, Pinterest, LinkedIn, YouTube, Psychology Today |
 
-| Field | Value | Source |
-|---|---|---|
-| Domain | cardinalcounselingindiana.com | site crawl |
-| Clinician | Lilian Smith, LCSW — 28+ years | Google Business Profile |
-| Email | lilian@cardinalcounselingindiana.com | Google search result |
-| Address | 5747 N Post Rd, Indianapolis, IN 46216 | Google Business Profile |
-| Booking | Headway (care.headway.co/providers/lilian-smith) | site crawl |
-| Insurance | Aetna, Anthem, Cigna, Optum + private pay | Google search result |
-| Socials | Instagram, Pinterest, LinkedIn, YouTube | GBP + crawl |
-| Psychology Today | profile #963674 | site crawl |
+### Assets still needed
 
-**Two phone numbers are in circulation — pick one**
+Three placeholders are in place and clearly marked:
 
-- Website contact page: **(317) 961-2738**  ← currently used on the site
+- **Logo.** `logo()` in `build.py` renders a plain wordmark in a double frame. Save the
+  real logo as `assets/img/logo.svg` and replace the function body with
+  `return '<img src="assets/img/logo.svg" alt="Cardinal Counseling">'`.
+- **Lilian's headshot.** The About block shows a labelled grey circle. Drop the photo at
+  `assets/img/lilian-smith.webp` and swap the placeholder in `clinician_about()`.
+- **Hero photo.** `assets/img/hero-room.webp` is currently a stand-in. Replace the file
+  with the real living-room image and nothing else needs to change.
+
+### Two phone numbers are in circulation — pick one
+
+- Website: **(317) 961-2738** ← used on the site
 - Google Business Profile: **(317) 759-0648**
 
-Inconsistent name/address/phone across listings hurts local search ranking, and more
-practically, one of these may ring somewhere nobody is answering. Confirm which is
-correct, then make the site, the Google Business Profile, Psychology Today, and any
-directory listings all match.
+Inconsistent phone numbers across listings hurt local search, and one of these may ring
+somewhere nobody answers. Make the site, the Google Business Profile, Psychology Today,
+and any directory listing all match.
 
-**A wrong ZIP is published in at least one place.** The old site's own map link read
-`Indianapolis, 46204` while Google resolves the address to **46216**. The build uses
-46216. Worth correcting anywhere 46204 still appears.
-
-**Still needed from you**
+### Also outstanding
 
 - **Office hours.** The build says Mon–Fri 9:00 AM – 5:00 PM. Google shows only
   "Closes 5 PM" — confirm the real daily hours.
-- **A headshot of Lilian.** The About and service pages currently use a stock photo
-  where her portrait should go. Drop a real one into `assets/img/` and update the
-  `clinician_block()` function.
-- **Session rates.** No dollar figures were published anywhere, so the site says
-  "contact us for current rates."
-- **Does she still offer couples and family therapy?** The Elementor build had pages
-  for both, but the Google Business Profile describes only individual virtual therapy
-  for teens, adults, and seniors. If she has dropped them, delete
-  `couples-counseling.html` and `family-therapy.html` and remove them from
-  `SERVICE_PAGES` in `build.py`.
+- **Session rates.** No figures were published anywhere, so the site says to contact for
+  current rates.
+- **The privacy policy is a template** with a visible notice saying so. A practice
+  handling protected health information needs a separate HIPAA Notice of Privacy
+  Practices and an attorney review. Delete the notice once that is done.
+- **A typo in the marketing banner** (not on this site, but wherever that graphic is
+  used): "In-Network with Anthem, UnitedHealthhrare, Atema, Cigna & Eskrusi Health
+  Advantage" should read UnitedHealthcare, Aetna, and Ascension.
 
 **No testimonials appear on this site, deliberately.** The practice has zero published
-reviews, so any client quote would be invented. The original Elementor build contained
-three fabricated ones; they have been removed. In their place is a `trust_block()` built
-from verifiable facts — 28 years of experience, LCSW licensure, statewide telehealth,
-insurance through Headway. If real consented client feedback is collected later, it can
-be added then.
+reviews, so any client quote would be invented. If real consented feedback is collected
+later, it can be added then.
 
-**The privacy policy is still a template** with a visible notice saying so. A practice
-handling protected health information needs a separate HIPAA Notice of Privacy Practices
-and an attorney review. Remove the notice once that is done.
+## 3. There is no contact form, on purpose
 
-## 3. Make the contact form actually work
+Every path to contact routes to **Headway**, phone, or email. A standard web form is not
+a HIPAA-compliant channel for protected health information, so the site does not collect
+any. The contact page explains this to visitors, and the FAQ answers it directly.
 
-Static sites cannot process forms by themselves. Pick one:
+This also means there is nothing to wire up — no form endpoint, no serverless function,
+no third-party form service. One less thing to maintain and one less place for PHI to
+leak.
 
-**Easiest — a hosted form endpoint (free tiers, ~2 minutes)**
+## 3b. A note on fonts
 
-[Web3Forms](https://web3forms.com), [Formspree](https://formspree.io), or
-[Basin](https://usebasin.com). Sign up, get an endpoint URL, then in `build.py` set:
+The site loads **Source Sans 3** and **Parisienne** from Google Fonts. Two things worth
+knowing:
 
-```python
-"form_action": "https://api.web3forms.com/submit",
-```
+1. I could not verify the rendering — Google Fonts is blocked in the environment I built
+   this in, so my screenshots show system fallback fonts. It will look correct once
+   deployed. Check it yourself on the first preview.
+2. **Consider self-hosting the fonts.** Loading them from Google's CDN sends every
+   visitor's IP address to Google. For a therapy practice, where the mere fact of a visit
+   is sensitive, keeping that in-house is the better default. Download the font files,
+   drop them in `assets/fonts/`, and replace the `<link>` tag with local `@font-face`
+   rules. It is also faster.
 
-and re-run `python3 build.py`. (Web3Forms also needs a hidden `access_key` input —
-their docs show the exact snippet.)
-
-**Self-hosted — Cloudflare Pages Functions**
-
-`functions/api/contact.js` is included and ready. It emails submissions via
-[Resend](https://resend.com) (free tier: 3,000 emails/month). Setup instructions are in
-the comments at the top of that file. Then set `"form_action": "/api/contact"` in
-`build.py` and rebuild.
-
-If you use a hosted endpoint instead, delete the `functions/` folder.
-
-> **Important:** whichever you choose, a plain web form is **not** a HIPAA-compliant
-> channel for protected health information. The form already warns visitors not to
-> include sensitive medical details. For anything clinical, use a HIPAA-compliant
-> intake or telehealth platform with a signed business associate agreement.
-
-The newsletter form on `blog.html` needs the same treatment — point it at Mailchimp,
-Buttondown, ConvertKit, or whatever list tool the practice uses.
-
----
+Once the real logo image is in place, Parisienne is no longer needed at all.
 
 ## 4. Editing the site
 
