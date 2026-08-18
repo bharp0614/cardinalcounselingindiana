@@ -52,7 +52,7 @@ results, and is baked in. Edit the `SITE` dict at the top of `build.py` and re-r
 |---|---|
 | Domain | cardinalcounselingindiana.com |
 | Clinician | Lilian Smith, MSW, LCSW — 28+ years |
-| Phone | (317) 961-2738 |
+| Phone | (317) 759-0648 (Google Voice business line) |
 | Email | lilian@cardinalcounselingindiana.com |
 | Address | 5747 N Post Rd, Indianapolis, IN 46216 |
 | Booking | Headway (all CTAs route here) |
@@ -71,14 +71,22 @@ Three placeholders are in place and clearly marked:
 - **Hero photo.** `assets/img/hero-room.webp` is currently a stand-in. Replace the file
   with the real living-room image and nothing else needs to change.
 
-### Two phone numbers are in circulation — pick one
+### Phone number — resolved
 
-- Website: **(317) 961-2738** ← used on the site
-- Google Business Profile: **(317) 759-0648**
+The site publishes **(317) 759-0648**, the Google Voice business line confirmed on the
+Google Business Profile.
 
-Inconsistent phone numbers across listings hurt local search, and one of these may ring
-somewhere nobody answers. Make the site, the Google Business Profile, Psychology Today,
-and any directory listing all match.
+**(317) 961-2738 is Lilian's personal number and must not be published.** It appeared on
+the old WordPress site and on the printed marketing banner in the brand assets. Since the
+old site is already down, the web exposure is gone, but it is worth scrubbing from:
+
+- the marketing banner / business card graphics
+- Psychology Today (profile #963674)
+- any directory listing, insurance panel profile, or Headway profile
+- anything already printed
+
+For a solo practitioner working from a home-linked address, a published personal cell is
+worth chasing down properly rather than leaving to decay.
 
 ### Also outstanding
 

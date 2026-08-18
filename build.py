@@ -12,9 +12,10 @@ SITE = {
     "name":       "Cardinal Counseling",
     "legal_name": "Cardinal Counseling Services LLC",
     "domain":     "https://cardinalcounselingindiana.com",
-    "phone":      "(317) 961-2738",
-    "phone_href": "+13179612738",
-    "phone_gbp":  "(317) 759-0648",   # Google Business Profile lists this - RECONCILE
+    # Google Voice business line, confirmed via Google Business Profile.
+    # Do NOT publish (317) 961-2738 here - that is Lilian's personal number.
+    "phone":      "(317) 759-0648",
+    "phone_href": "+13177590648",
     "email":      "lilian@cardinalcounselingindiana.com",
     "street":     "5747 N Post Rd",
     "city":       "Indianapolis",
