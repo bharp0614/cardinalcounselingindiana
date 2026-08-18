@@ -115,6 +115,31 @@ This also means there is nothing to wire up — no form endpoint, no serverless 
 no third-party form service. One less thing to maintain and one less place for PHI to
 leak.
 
+## 3c. Analytics
+
+Google Analytics 4 (`G-LNN7QHDSZ1`) loads on all seven pages. It is controlled from one
+place — set `"ga_id"` to an empty string in the `SITE` dict in `build.py` and re-run the
+build to remove it from every page at once.
+
+The privacy policy discloses it, including what it collects and how to opt out. If you
+ever swap analytics tools, update that section too.
+
+**Worth a conversation with whoever advises Lilian on HIPAA.** Tracking technologies on
+health care providers' websites have been a live regulatory question. HHS OCR issued
+guidance in 2022, revised it in 2024, and in June 2024 a federal court vacated the part
+covering unauthenticated public pages — the kind of pages this site is made of. OCR later
+withdrew its appeal. The practical read is that analytics on a public marketing site is
+common and lower-risk than tracking behind a login, but this is not settled ground and
+it is not my call to make.
+
+Two things that reduce risk regardless of how the law lands:
+
+- **Keep condition-specific detail out of URLs and event names.** Page paths like
+  `/services.html#trauma` are fine as navigation, but avoid building custom events that
+  pair a visitor identifier with a specific condition.
+- **This site has no form and no login**, so it collects no PHI directly. That is a real
+  advantage — keep it that way.
+
 ## 3b. A note on fonts
 
 The site loads **Source Sans 3** and **Parisienne** from Google Fonts. Two things worth

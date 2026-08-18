@@ -26,6 +26,8 @@ SITE = {
     "portal_url":  "https://login.headway.co/",
     "psych_today": "https://www.psychologytoday.com/us/therapists/cardinal-counseling-services-llc-indianapolis-in/963674",
     "maps_url":    "https://maps.app.goo.gl/xe44i9pnmFWoCDc67",
+    # Google Analytics 4. Set to "" to remove tracking from every page.
+    "ga_id":       "G-LNN7QHDSZ1",
 }
 SITE["address_full"] = f'{SITE["street"]}, {SITE["city"]}, {SITE["state"]} {SITE["zip"]}'
 
@@ -147,6 +149,17 @@ def footer():
 def page(slug, title, description, body, jsonld=""):
     canonical = f'{SITE["domain"]}/{"" if slug == "index.html" else slug}'
     ld = f'\n<script type="application/ld+json">{jsonld}</script>' if jsonld else ""
+    ga = ""
+    if SITE.get("ga_id"):
+        ga = f"""
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={SITE['ga_id']}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', '{SITE['ga_id']}');
+</script>"""
     doc = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -167,7 +180,7 @@ def page(slug, title, description, body, jsonld=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Parisienne&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">{ld}
+<link rel="stylesheet" href="assets/css/style.css">{ga}{ld}
 </head>
 <body>
 {header(slug)}
@@ -702,6 +715,16 @@ sensitive clinical details through the website form or ordinary email.</p>
 <p>You may request access to the information we hold about you, ask for corrections, and request deletion
 where the law permits. Clinical records are subject to retention requirements that may limit deletion.
 Contact us using the details below to make a request.</p>
+
+<h2>Cookies and analytics</h2>
+<p>This website uses Google Analytics to understand how visitors find and use the site, such as which pages
+are viewed and roughly where visitors are located. This helps us improve the site. Google Analytics sets
+cookies and collects information including a truncated IP address, device type, and browser.</p>
+<p>We do not use this data to identify individual visitors, and we do not combine it with any clinical
+information. You can block or delete cookies through your browser settings at any time, and you can opt out
+of Google Analytics entirely using the
+<a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics Opt-out
+Browser Add-on</a>.</p>
 
 <h2>Third-party services</h2>
 <p>We use a small number of providers, including a website host and Headway for scheduling and billing.
